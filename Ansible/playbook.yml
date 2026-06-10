@@ -1,0 +1,57 @@
+- hosts: web
+  become: true
+
+  tasks:
+
+    - name: Mettre à jour les paquets
+      apt:
+        update_cache: yes
+
+    - name: Installer Nginx
+      apt:
+        name: nginx
+        state: present
+
+    - name: Démarrer Nginx
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+
+    - name: Copier le site web
+      copy:
+        src: index.html
+        dest: /var/www/html/index.html
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Installer UFW
+      apt:
+        name: ufw
+        state: present
+
+    - name: Autoriser SSH
+      ufw:
+        rule: allow
+        port: "22"
+
+    - name: Autoriser HTTP
+      ufw:
+        rule: allow
+        port: "80"
+
+    - name: Autoriser HTTPS
+      ufw:
+        rule: allow
+        port: "443"
+
+    - name: Activer UFW
+      ufw:
+        state: enabled
+
+    - name: Créer un utilisateur meditrack
+      user:
+        name: meditrack
+        shell: /bin/bash
+        create_home: yes
